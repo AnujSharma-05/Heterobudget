@@ -16,6 +16,8 @@ def test_reporting_uses_successful_raw_runs_and_marks_partial(monkeypatch, tmp_p
         "num_layers": 4,
         "hidden_channels": 64,
         "num_parameters": 120,
+        "split_id": 0,
+        "seed": 1,
         "test_metric": 0.75,
         "status": "success",
     }
@@ -40,6 +42,7 @@ def test_reporting_uses_successful_raw_runs_and_marks_partial(monkeypatch, tmp_p
     assert len(rows) == 1
     assert rows[0]["run_count"] == "1"
     assert rows[0]["mean_test_metric"] == "0.75"
-    assert "Partial experimental results" in (output_dir / "summary.md").read_text(encoding="utf-8")
-    assert "failed runs: 1" in (output_dir / "summary.md").read_text(encoding="utf-8")
+    summary = (output_dir / "summary.md").read_text(encoding="utf-8")
+    assert "# Preliminary: one split, one seed" in summary
+    assert "failed runs: 1" in summary
     assert plot_path.exists() and plot_path.stat().st_size > 0

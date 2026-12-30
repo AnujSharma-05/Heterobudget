@@ -82,6 +82,16 @@ def summarize_runs(records: list[dict[str, Any]]) -> tuple[list[dict[str, Any]],
     return summaries, failed
 
 
+def _is_one_split_one_seed(records: list[dict[str, Any]]) -> bool:
+    successful = [record for record in records if record.get("status") == "success"]
+    return (
+        bool(successful)
+        and all("split_id" in record and "seed" in record for record in successful)
+        and len({record["split_id"] for record in successful}) == 1
+        and len({record["seed"] for record in successful}) == 1
+    )
+
+
 def _write_summary_csv(path: Path, summaries: list[dict[str, Any]]) -> None:
     ensure_dir(path.parent)
     with path.open("w", encoding="utf-8", newline="") as handle:
@@ -96,9 +106,13 @@ def _write_summary_markdown(
     successful_count: int,
     failed_count: int,
     expected_runs: int | None,
+    one_split_one_seed: bool,
 ) -> bool:
     partial = expected_runs is not None and successful_count < expected_runs
-    title = "Partial experimental results" if partial else "Experimental results"
+    if one_split_one_seed:
+        title = "Preliminary: one split, one seed"
+    else:
+        title = "Partial experimental results" if partial else "Experimental results"
     lines = [
         f"# {title}",
         "",
@@ -108,7 +122,7 @@ def _write_summary_markdown(
         lines.append(f"Planned run records: {expected_runs}.")
     lines.extend([
         "",
-        "| Dataset | Model | Variant | Task metric | Layers | Width | Parameters | Runs | Mean test metric +/- std. dev. |",
+        "| Dataset | Model | Variant | Task metric | Layers | Width | Parameters | Runs | Mean test metric ± std. dev. |",
         "|---|---|---|---|---:|---:|---:|---:|---:|",
     ])
     for row in summaries:
@@ -116,7 +130,7 @@ def _write_summary_markdown(
         lines.append(
             f"| {row['dataset']} | {row['model']} | {variant} | {row['task']} | "
             f"{row['num_layers']} | {row['hidden_channels']} | {row['num_parameters']} | "
-            f"{row['run_count']} | {row['mean_test_metric']:.4f} +/- {row['std_test_metric']:.4f} |"
+            f"{row['run_count']} | {row['mean_test_metric']:.4f} ± {row['std_test_metric']:.4f} |"
         )
     lines.extend([
         "",
@@ -138,7 +152,7 @@ def _write_parameter_plot(path: Path, records: list[dict[str, Any]], partial: bo
     markers = ("o", "s", "^", "D", "v", "P", "X")
     marker_by_model = {model: markers[index % len(markers)] for index, model in enumerate(models)}
 
-    figure, axis = plt.subplots(figsize=(9, 6))
+    figure, axis = plt.subplots(figsize=(12, 6))
     for dataset in datasets:
         for model in models:
             rows = [
@@ -158,10 +172,19 @@ def _write_parameter_plot(path: Path, records: list[dict[str, Any]], partial: bo
                 )
     axis.set_xlabel("Trainable parameters")
     axis.set_ylabel("Test primary metric (accuracy or ROC-AUC)")
-    axis.set_title("Partial results: test metric vs. parameter count" if partial else "Test metric vs. parameter count")
+    if _is_one_split_one_seed(records):
+        title = "Preliminary: one split, one seed — test metric vs. parameter count"
+    else:
+        title = "Partial results: test metric vs. parameter count" if partial else "Test metric vs. parameter count"
+    axis.set_title(title)
     axis.grid(True, alpha=0.25)
-    axis.legend(fontsize="small", ncol=2)
-    figure.tight_layout()
+    axis.legend(
+        fontsize="small",
+        loc="center left",
+        bbox_to_anchor=(1.02, 0.5),
+        borderaxespad=0.0,
+    )
+    figure.tight_layout(rect=(0, 0, 0.76, 1))
     ensure_dir(path.parent)
     figure.savefig(path, dpi=180)
     plt.close(figure)
@@ -196,6 +219,7 @@ def main() -> int:
         successful_count,
         len(failures),
         args.expected_runs,
+        _is_one_split_one_seed(records),
     )
     _write_summary_csv(output_dir / "summary.csv", summaries)
     _write_parameter_plot(plot_path, records, partial)

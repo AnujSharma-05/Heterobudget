@@ -1,6 +1,12 @@
 dataset,model,variant,task,num_layers,hidden_channels,num_parameters,run_count,mean_test_metric,std_test_metric
 Amazon-Ratings,gcn,,accuracy,4,64,27909,1,0.46039523109586805,0.0
 Amazon-Ratings,mlp,,accuracy,4,64,27909,1,0.4358974358974359,0.0
+Amazon-Ratings,untied_resgcn,,accuracy,4,64,36229,1,0.49926506614404703,0.0
+Amazon-Ratings,weight_tied_resgcn,,accuracy,4,64,23749,1,0.48391311448636287,0.0
+Minesweeper,gcn,,roc_auc,4,64,8962,1,0.6868730000000001,0.0
+Minesweeper,mlp,,roc_auc,4,64,8962,1,0.49585700000000005,0.0
+Minesweeper,untied_resgcn,,roc_auc,4,64,17282,1,0.907311,0.0
+Minesweeper,weight_tied_resgcn,,roc_auc,4,64,4802,1,0.906344,0.0
 Roman-Empire,gcn,,accuracy,4,64,28754,1,0.3653370984821744,0.0
 Roman-Empire,mlp,,accuracy,4,64,28754,1,0.6614895870102365,0.0
 Roman-Empire,untied_resgcn,,accuracy,4,64,37074,1,0.8033886339569362,0.0
