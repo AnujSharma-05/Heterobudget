@@ -8,3 +8,5 @@ experiment:
   splits: all
   seeds: [1]
   depths: [4, 8]
+  output_dir: results/raw/phase3
+  checkpoint_dir: results/checkpoints/phase3

@@ -4,6 +4,8 @@ experiment:
   models: [weight_tied_resgcn, untied_resgcn]
   splits: all
   seeds: [1]
+  output_dir: results/raw/phase3
+  checkpoint_dir: results/checkpoints/phase3
   ablation_variants:
     - name: tied_baseline
       model: weight_tied_resgcn

@@ -1,0 +1,13 @@
+model:
+  hidden_channels: 64
+  num_layers: 4
+
+experiment:
+  kind: baseline
+  datasets: [Tolokers, Questions]
+  models: [mlp, gcn, weight_tied_resgcn, untied_resgcn]
+  splits: all
+  seeds: [1]
+  depths: [4]
+  output_dir: results/raw/phase3
+  checkpoint_dir: results/checkpoints/phase3

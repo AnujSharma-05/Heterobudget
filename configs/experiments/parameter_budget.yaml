@@ -8,3 +8,5 @@ experiment:
   width_min: 8
   width_max: 128
   parameter_match_tolerance: 0.05
+  output_dir: results/raw/phase3
+  checkpoint_dir: results/checkpoints/phase3

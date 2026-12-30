@@ -10,7 +10,7 @@ from typing import Any
 import torch
 import torch_geometric
 
-from heterobudget.config import load_config
+from heterobudget.config import load_config, validate_config
 from heterobudget.data.graph_stats import graph_statistics
 from heterobudget.data.loader import HETEROPHILY_DATASETS, load_dataset
 from heterobudget.evaluation.parameter_count import count_trainable_parameters
@@ -93,6 +93,11 @@ def train_command(args: argparse.Namespace) -> int:
     if args.epochs is not None:
         training["max_epochs"] = args.epochs
     model_config["dropout"] = training["dropout"]
+    validate_config({
+        **config,
+        "training": training,
+        "model": model_config,
+    })
 
     run_id = str(uuid.uuid4())
     device = get_device(args.device)
