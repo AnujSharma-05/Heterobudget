@@ -12,6 +12,7 @@ dependencies = [
   "torch-geometric",
   "numpy",
   "pandas",
+  "matplotlib>=3.9",
   "scikit-learn",
   "PyYAML",
 ]
