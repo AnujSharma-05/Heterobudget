@@ -87,6 +87,13 @@ def test_experiment_records_actual_split_count_and_resume_skips_test(monkeypatch
     assert len(records_path.read_text(encoding="utf-8").splitlines()) == 1
     assert len(test_evaluations) == 1
 
+    config["training"]["max_epochs"] = 3
+    assert runner.run_experiment(config, device_name="cpu") == 0
+    records = [json.loads(line) for line in records_path.read_text(encoding="utf-8").splitlines()]
+    assert len(records) == 2
+    assert records[0]["run_key"] != records[1]["run_key"]
+    assert len(test_evaluations) == 2
+
 
 def test_experiment_logs_trial_traceback_and_failure(monkeypatch, tmp_path):
     data = _small_data()
@@ -96,12 +103,16 @@ def test_experiment_logs_trial_traceback_and_failure(monkeypatch, tmp_path):
         lambda *_args, **_kwargs: (data.clone(), {}, 1),
     )
 
+    fit_calls = []
+
     def fail_fit(*_args, **_kwargs):
+        fit_calls.append(1)
         raise ValueError("deliberate test failure")
 
     monkeypatch.setattr(runner, "fit_model", fail_fit)
     config = _small_config(tmp_path)
 
+    assert runner.run_experiment(config, device_name="cpu") == 1
     assert runner.run_experiment(config, device_name="cpu") == 1
     records = [
         json.loads(line)
@@ -111,10 +122,13 @@ def test_experiment_logs_trial_traceback_and_failure(monkeypatch, tmp_path):
         json.loads(line)
         for line in (tmp_path / "raw" / "trials.jsonl").read_text(encoding="utf-8").splitlines()
     ]
-    assert records[0]["status"] == "failed"
-    assert "ValueError: deliberate test failure" in records[0]["traceback"]
-    assert trials[0]["status"] == "failed"
-    assert "Traceback" in trials[0]["traceback"]
+    assert len(records) == 2
+    assert all(record["status"] == "failed" for record in records)
+    assert all("ValueError: deliberate test failure" in record["traceback"] for record in records)
+    assert len(trials) == 2
+    assert all(trial["status"] == "failed" for trial in trials)
+    assert all("Traceback" in trial["traceback"] for trial in trials)
+    assert len(fit_calls) == 2
 
 
 def test_parameter_matched_jobs_reject_candidates_outside_tolerance():
