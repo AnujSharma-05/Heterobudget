@@ -1,3 +1,6 @@
+data:
+  root: data
+
 training:
   max_epochs: 500
   patience: 100
@@ -14,7 +17,34 @@ model:
   add_self_loops: true
   normalize: true
   cached: false
+  bias: true
 
 experiment:
+  kind: baseline
+  datasets: [Roman-Empire]
+  models: [weight_tied_resgcn]
+  splits: all
   seeds: [1, 2, 3]
+  depths: [2]
+  width_min: 8
+  width_max: 128
   parameter_match_tolerance: 0.05
+  tuning_trials:
+    - name: standard
+      learning_rate: 0.01
+      weight_decay: 0.0005
+      dropout: 0.5
+    - name: lower_learning_rate
+      learning_rate: 0.005
+      weight_decay: 0.0005
+      dropout: 0.5
+  ablation_variants:
+    - name: tied_default
+      model: weight_tied_resgcn
+      hidden_channels: 64
+      num_layers: 4
+      residual: true
+      layer_norm: true
+  resume: true
+  output_dir: results/raw
+  checkpoint_dir: results/checkpoints

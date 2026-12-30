@@ -11,6 +11,23 @@ from heterobudget.models import (
     WeightTiedResidualGCN,
 )
 
+MODEL_ALIASES = {"residual_gcn": "weight_tied_resgcn"}
+
+
+def canonical_model_name(name: str) -> str:
+    return MODEL_ALIASES.get(name, name)
+
+
+def unique_model_names(names: list[str]) -> list[str]:
+    unique: list[str] = []
+    seen: set[str] = set()
+    for name in names:
+        canonical = canonical_model_name(name)
+        if canonical not in seen:
+            seen.add(canonical)
+            unique.append(canonical)
+    return unique
+
 
 def build_model(name: str, in_channels: int, num_classes: int, model_config: dict[str, Any]) -> torch.nn.Module:
     hidden = int(model_config["hidden_channels"])
@@ -23,14 +40,12 @@ def build_model(name: str, in_channels: int, num_classes: int, model_config: dic
     cached = bool(model_config.get("cached", False))
 
     if name == "mlp":
-        return MLP(in_channels, hidden, num_classes, dropout)
+        return MLP(in_channels, hidden, num_classes, dropout, layers)
     if name == "gcn":
         return GCN(in_channels, hidden, num_classes, layers, dropout, add_self_loops, normalize, cached)
     if name == "graphsage":
         return GraphSAGE(in_channels, hidden, num_classes, layers, dropout)
-    if name == "residual_gcn":
-        return ResidualGCN(in_channels, hidden, num_classes, layers, dropout, residual, layer_norm,
-                           add_self_loops, normalize, cached)
+    name = canonical_model_name(name)
     if name == "untied_resgcn":
         return UntiedResidualGCN(in_channels, hidden, num_classes, layers, dropout, residual, layer_norm,
                                  add_self_loops, normalize, cached)

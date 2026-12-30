@@ -1,0 +1,37 @@
+experiment:
+  kind: ablation
+  datasets: [Roman-Empire, Amazon-Ratings, Minesweeper]
+  models: [weight_tied_resgcn, untied_resgcn]
+  splits: all
+  seeds: [1]
+  ablation_variants:
+    - name: tied_baseline
+      model: weight_tied_resgcn
+      hidden_channels: 64
+      num_layers: 4
+      residual: true
+      layer_norm: true
+    - name: tied_no_residual
+      model: weight_tied_resgcn
+      hidden_channels: 64
+      num_layers: 4
+      residual: false
+      layer_norm: true
+    - name: tied_no_layer_norm
+      model: weight_tied_resgcn
+      hidden_channels: 64
+      num_layers: 4
+      residual: true
+      layer_norm: false
+    - name: tied_depth_8
+      model: weight_tied_resgcn
+      hidden_channels: 64
+      num_layers: 8
+      residual: true
+      layer_norm: true
+    - name: untied_baseline
+      model: untied_resgcn
+      hidden_channels: 64
+      num_layers: 4
+      residual: true
+      layer_norm: true

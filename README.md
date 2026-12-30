@@ -4,10 +4,10 @@ HeteroBudget is a research-code project testing whether weight-tied residual gra
 
 ## Current status
 
-- Implemented: PyG dataset loading and official-mask validation; MLP, GCN, GraphSAGE, residual, tied, and untied models; training with validation-based early stopping; metrics and JSONL run records.
-- Verified locally: Roman-Empire inspection, model/data/metric unit tests, and short CPU smoke runs.
-- Not yet established: successful loading of all five datasets in this environment, full baseline comparisons, parameter-matched sweeps, ablations, multi-split/seed results, and final analysis.
-- The smoke runs are pipeline checks, not benchmark evidence. No performance conclusion is claimed.
+- Implemented: validated PyG dataset loading, MLP/GCN/GraphSAGE and tied/untied residual GCNs, validation-based tuning and early stopping, strict merged YAML configuration, integer-width parameter matching, ablations, resumable JSONL runs, and traceback logging.
+- Verified locally: all five heterophily datasets load with their official masks; the test suite and CLI pass; a short CPU training smoke test runs.
+- Pending: the requested controlled baseline, parameter-matched, ablation, extended-dataset, and multi-seed benchmark runs, followed by result aggregation and analysis.
+- No benchmark conclusion is claimed until it is supported by completed raw runs. `residual_gcn` is an alias for the tied residual GCN, not the untied model; tied and untied models are distinct comparisons.
 
 ## Setup
 
@@ -22,6 +22,7 @@ python -m pip install -r requirements.txt
 ```powershell
 python -m heterobudget.cli inspect --dataset Roman-Empire
 python -m heterobudget.cli train --dataset Roman-Empire --model weight_tied_resgcn --split 0 --seed 1 --epochs 5
+python -m heterobudget.cli experiment --config configs/experiments/baseline.yaml
 python -m pytest -q
 ```
 
@@ -29,4 +30,6 @@ Dataset names supported by the loader: `Roman-Empire`, `Amazon-Ratings`, `Minesw
 
 Supported CLI model keys: `mlp`, `gcn`, `residual_gcn`, `graphsage`, `untied_resgcn`, and `weight_tied_resgcn`. The tied and untied variants use the same width/depth and differ in whether propagation weights are reused.
 
-The main datasets use PyG-provided masks. Accuracy is the primary metric for Roman-Empire and Amazon-Ratings; ROC-AUC is primary for Minesweeper, Tolokers, and Questions. Training runs append records to `results/raw/runs.jsonl`; downloaded datasets and raw logs are kept out of version control.
+Experiment configs are strict overrides of `configs/default.yaml`; unknown keys are rejected. Each configured tuning trial is fit and selected using validation metrics only, after which the selected checkpoint is evaluated on the test mask once. Successful runs and trial records are resumable from JSONL files; failures include tracebacks.
+
+The main datasets use PyG-provided masks. Accuracy is the primary metric for Roman-Empire and Amazon-Ratings; ROC-AUC is primary for Minesweeper, Tolokers, and Questions. Experiment runs append raw records to `results/raw/runs.jsonl` and `results/raw/trials.jsonl`, with checkpoints under `results/checkpoints/`; downloaded datasets and raw outputs are excluded from version control.

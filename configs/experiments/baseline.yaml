@@ -1,7 +1,11 @@
-datasets: [Roman-Empire, Amazon-Ratings, Minesweeper]
-models: [mlp, gcn, residual_gcn, graphsage, untied_resgcn, weight_tied_resgcn]
-seeds: [1, 2, 3]
-splits: [0]
-hidden_channels: 64
-num_layers: 2
-epochs: 500
+model:
+  hidden_channels: 64
+  num_layers: 4
+
+experiment:
+  kind: baseline
+  datasets: [Roman-Empire, Amazon-Ratings, Minesweeper]
+  models: [mlp, gcn, weight_tied_resgcn, untied_resgcn]
+  splits: all
+  seeds: [1]
+  depths: [4]

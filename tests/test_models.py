@@ -38,3 +38,12 @@ def test_mlp_ignores_edge_index():
     first = model(x, edge_index)
     second = model(x, torch.flip(edge_index, dims=[1]))
     assert torch.equal(first, second)
+
+
+def test_mlp_depth_matches_configured_linear_layers():
+    model = MLP(5, 8, 3, dropout=0.0, num_layers=4)
+    x, edge_index = small_graph()
+
+    assert model.num_layers == 4
+    assert sum(isinstance(module, torch.nn.Linear) for module in model.modules()) == 4
+    assert model(x, edge_index).shape == (x.shape[0], 3)

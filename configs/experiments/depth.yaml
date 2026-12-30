@@ -1,0 +1,10 @@
+model:
+  hidden_channels: 64
+
+experiment:
+  kind: baseline
+  datasets: [Roman-Empire, Amazon-Ratings, Minesweeper]
+  models: [weight_tied_resgcn, untied_resgcn]
+  splits: all
+  seeds: [1]
+  depths: [4, 8]

@@ -1,0 +1,14 @@
+heterophily:
+  Roman-Empire:
+    task: accuracy
+  Amazon-Ratings:
+    task: accuracy
+  Minesweeper:
+    task: roc_auc
+  Tolokers:
+    task: roc_auc
+  Questions:
+    task: roc_auc
+homophilic_control:
+  Cora:
+    task: accuracy

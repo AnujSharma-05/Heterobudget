@@ -1,0 +1,10 @@
+experiment:
+  kind: parameter_matched
+  datasets: [Roman-Empire, Amazon-Ratings, Minesweeper]
+  models: [weight_tied_resgcn, untied_resgcn]
+  splits: all
+  seeds: [1]
+  depths: [4, 8]
+  width_min: 8
+  width_max: 128
+  parameter_match_tolerance: 0.05
