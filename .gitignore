@@ -1,0 +1,25 @@
+.venv/
+.vscode/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local datasets, generated outputs, and development notes
+data/
+results/
+docs/
+scripts/
+HeteroBudget_Project_Spec.md
+
+# Optional experiment scaffolding not included in the curated baseline
+configs/datasets.yaml
+configs/experiments/ablations.yaml
+configs/experiments/depth.yaml
+configs/experiments/parameter_budget.yaml
+heterobudget/evaluation/aggregation.py
+heterobudget/evaluation/local_homophily.py
+heterobudget/evaluation/parameter_matching.py
+heterobudget/experiments/run_ablations.py
+heterobudget/experiments/run_depth.py
+heterobudget/experiments/run_parameter_budget.py
+heterobudget/experiments/run_robustness.py

@@ -1,0 +1,7 @@
+datasets: [Roman-Empire, Amazon-Ratings, Minesweeper]
+models: [mlp, gcn, residual_gcn, graphsage, untied_resgcn, weight_tied_resgcn]
+seeds: [1, 2, 3]
+splits: [0]
+hidden_channels: 64
+num_layers: 2
+epochs: 500

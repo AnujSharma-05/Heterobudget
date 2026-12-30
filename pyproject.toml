@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "heterobudget"
+version = "0.1.0"
+description = "Reproducible empirical study of weight-tied residual graph convolutions"
+requires-python = ">=3.10"
+dependencies = [
+  "torch",
+  "torch-geometric",
+  "numpy",
+  "pandas",
+  "scikit-learn",
+  "PyYAML",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

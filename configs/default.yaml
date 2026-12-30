@@ -1,0 +1,20 @@
+training:
+  max_epochs: 500
+  patience: 100
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  dropout: 0.5
+
+model:
+  hidden_channels: 64
+  num_layers: 2
+  activation: relu
+  residual: true
+  layer_norm: true
+  add_self_loops: true
+  normalize: true
+  cached: false
+
+experiment:
+  seeds: [1, 2, 3]
+  parameter_match_tolerance: 0.05
